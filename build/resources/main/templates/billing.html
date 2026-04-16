@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>ResortPro | Service Billing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root { --resort-blue: #003580; --sidebar-width: 260px; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .sidebar { width: var(--sidebar-width); height: 100vh; position: fixed; background: var(--resort-blue); color: white; padding: 20px; z-index: 1000; }
+        .main-content { margin-left: var(--sidebar-width); padding: 40px; }
+        .nav-link { color: rgba(255,255,255,0.7); margin-bottom: 12px; border-radius: 10px; padding: 12px; transition: 0.3s; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-link.active { background: white; color: var(--resort-blue); font-weight: bold; }
+        .billing-card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar shadow">
+        <h3 class="mb-5 px-3 fw-bold">🏨 ResortPro</h3>
+        <nav class="nav flex-column">
+            <a class="nav-link text-white" href="/dashboard"><i class="bi bi-grid-1x2-fill me-2"></i> Dashboard</a>
+            <a class="nav-link text-white" href="/register"><i class="bi bi-person-plus-fill me-2"></i> New Registration</a>
+            <a class="nav-link text-white" href="/rooms"><i class="bi bi-door-open-fill me-2"></i> Room Status</a>
+            <a class="nav-link active" href="/billing"><i class="bi bi-credit-card-fill me-2"></i> Billing & Decors</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <h2 class="fw-bold mb-4 text-dark">Service Billing & Add-ons</h2>
+                
+                <div class="row g-4">
+                    <div class="col-md-7">
+                        <div class="card billing-card p-4 bg-white">
+                            <h5 class="text-primary fw-bold mb-4">Calculate Final Invoice</h5>
+                            <form action="/calculate-bill" method="post">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-muted fw-bold">SELECT GUEST</label>
+                                        <select class="form-select bg-light border-0 p-3" name="guestId" required>
+                                            <option th:each="guest : ${guests}" th:value="${guest.id}" th:text="${guest.name}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-muted fw-bold">ASSIGN ROOM</label>
+                                        <select class="form-select bg-light border-0 p-3" name="roomId" required>
+                                            <option th:each="room : ${rooms}" th:value="${room.id}" th:text="'Room #' + ${room.id} + ' (₹' + ${room.price} + ')'"></option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <p class="small text-muted fw-bold mb-3 mt-4">ADD-ON SERVICES (DECORATOR PATTERN)</p>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="list-group-item d-flex justify-content-between align-items-center bg-light border-0 p-3 rounded-3 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="spa" value="true"> Spa Treatment
+                                            </div>
+                                            <span class="badge bg-success">+₹1500</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="list-group-item d-flex justify-content-between align-items-center bg-light border-0 p-3 rounded-3 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="dinner" value="true"> Candlelight Dinner
+                                            </div>
+                                            <span class="badge bg-success">+₹2500</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="list-group-item d-flex justify-content-between align-items-center bg-light border-0 p-3 rounded-3 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="pickup" value="true"> Airport Pickup
+                                            </div>
+                                            <span class="badge bg-success">+₹1200</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="list-group-item d-flex justify-content-between align-items-center bg-light border-0 p-3 rounded-3 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="tour" value="true"> City Tour
+                                            </div>
+                                            <span class="badge bg-success">+₹3000</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="list-group-item d-flex justify-content-between align-items-center bg-light border-0 p-3 rounded-3 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="gym" value="true"> Gym Access
+                                            </div>
+                                            <span class="badge bg-success">+₹800</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm mt-4">
+                                    Generate Final Invoice
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5" th:if="${totalBill}">
+                        <div class="card billing-card p-5 h-100 bg-white border-top border-5 border-success">
+                            <div class="text-center mb-4">
+                                <div class="display-1 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+                                <h4 class="fw-bold text-dark">Invoice Saved</h4>
+                                <p class="text-muted">Total amount reflected in Dashboard</p>
+                            </div>
+                            <div class="bg-light p-4 rounded-4 mb-4 text-center">
+                                <span class="h6 text-muted d-block mb-2">FINAL TOTAL</span>
+                                <span class="h1 fw-bold text-primary mb-0" th:text="'₹' + ${totalBill}">₹0</span>
+                            </div>
+                            <button class="btn btn-dark w-100 rounded-pill py-2 shadow-sm" onclick="window.print()">
+                                <i class="bi bi-printer me-2"></i>Print Receipt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
